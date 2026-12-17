@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "如你在论文、报告或公开分享中使用本工具，请按下述条目引用。"
+title: "游刃辨物·两用物项管制核查官（Youren Bianwu — Dual-Use Control Verifier）"
+abstract: "面向中国出口管制的两用物项判定 Agent Skill：实时抓取清单/公告原文比对、核对时效，覆盖物项·国别·最终用户三类专项管制，输出交互式定位卡、筛查报告与结论单。"
+type: software
+repository-code: "https://github.com/Yorenke/youren-bianwu-dual-use-verifier"
+license: CC-BY-NC-4.0
+version: "1.0.0"
+date-released: "2026-12-17"
+authors:
+  - family-names: "Sun"
+    given-names: "Xinghao"
+    name-suffix: "Esq."
+    alias: "孙兴豪"
+    affiliation: "Dacheng Law Offices"
+    # 中文实名见 alias；如有 ORCID 可在此补充 orcid 字段

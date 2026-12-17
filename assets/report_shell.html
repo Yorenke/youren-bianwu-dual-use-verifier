@@ -1,0 +1,130 @@
+<!-- © 孙兴豪 · 北京大成律师事务所〔作者执业机构〕 · CC BY-NC 4.0 -->
+<!DOCTYPE html>
+<!-- 通用报告页壳 · dual-use-verifier。
+     用法：用 build_report.sh 把本文件里"双花括号 token"填成实际内容（勿手搓整页）。
+     token 名（各自外面套一对花括号）：TITLE(仅浏览器标签) LEAD ITEM NEAR REL FORM HIT TBL1 TBL2 CARDSRCDOC(自动注入)
+     末节已固化为「全面管制条款」单一形态（时效提示下沉进表①的注，不再占 token），故无 TIMINGTITLE／TIMING1。
+     文档标题已焊死为「两用物项出口管制筛查报告」（<h1>），不得改回"初筛报告"。
+     内层 iframe 自适应脚本已固化=防「空框无限撑大」，禁止改回旧的按内容高度累加赋值／观察 body 的写法。 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>两用物项出口管制筛查报告 · {{TITLE}}</title>
+<style>
+/* 六态色值基准（结论单专用，本壳不渲染结论框，仅锁全局口径）：P0 #14181f 墨黑 / P1 #6b3fa0 紫 / P2 #c0392b 红 / P3 #b9770e 琥珀 / P4 #1e8449 绿 / PX #4a5568 石板灰。注意本壳 --review 用于时效"暂停"色标，与定位卡 review 态无关 */
+    :root{--hit:#c0392b;--none:#1e8449;--review:#b9770e;--line:#e4e8f0;--ink:#1f2733;--sub:#5b6675;}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f5f7fb;color:var(--ink);font:15px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px 64px}
+  /* 表头与结论单同款（2026-12-10 用户定稿）：#1f3a6e 深蓝底白字通栏带，居中＋字距 */
+  h1{font-size:21px;font-weight:700;color:#fff;background:#1f3a6e;margin:0 -20px 18px;padding:22px 20px;text-align:center;letter-spacing:.06em}
+  .lead{color:var(--sub);font-size:13.5px;margin:0 0 22px}
+  section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:0 0 18px;box-shadow:0 1px 2px rgba(20,30,60,.04)}
+  h2{font-size:16px;margin:0 0 12px;padding-left:10px;border-left:4px solid #3370ff}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#f0f4fb;font-weight:600;white-space:nowrap}
+  td.code{font-family:ui-monospace,Menlo,monospace;font-weight:700;white-space:nowrap}
+  .pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;white-space:nowrap}
+  .p-on{background:#e8f6ee;color:var(--none)} .p-sus{background:#fdf0e3;color:var(--review)} .p-off{background:#fceceb;color:var(--hit)}
+  .cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  .cols3>div{background:#f7f9fc;border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+  .cols3 h4{margin:0 0 6px;font-size:13px;color:var(--sub);font-weight:600}
+  .cols3 p{margin:0;font-size:13.5px}
+  .kv{width:100%;border-collapse:collapse;font-size:13.5px;table-layout:fixed}
+  .kv th{width:104px;background:#f7f9fc;color:var(--sub);font-weight:600;text-align:left;border:1px solid var(--line);padding:11px 14px 11px 14px;vertical-align:top;white-space:nowrap}
+  .kv td{border:1px solid var(--line);padding:11px 16px 11px 14px;vertical-align:top;line-height:1.65;word-break:break-word;overflow-wrap:anywhere}
+  .hitbox{margin-top:12px;background:#f7f9fc;border:1px solid var(--line);border-radius:9px;padding:10px 14px;font-size:13px;color:var(--sub);line-height:1.7}
+  .hitbox b{color:var(--ink)}
+  /* 定性框：独立于「表①·管制清单分析」之下的第二个平级框(section)。仅 nomatch(表①搜不到物项)时由 build_report.sh 注入；命中版走表②＋定位卡两段。
+     左竖条颜色随定性性质变(2026-12-10 用户定稿)：默认(普通 nomatch——未命中两用清单且不属任何他制度管制)＝绿色「可自由出口」#1e8449；
+     P1 他制度管制(军品/核/监控化学品与易制毒/商用密码/文物)加 class q-p1＝紫 #6b3fa0。由 build_report.sh 按字段 ===QUALKIND=== 加类。 */
+  section#qualsec h2{border-left-color:#1e8449;color:#1e8449}
+  section#qualsec.q-p1 h2{border-left-color:#6b3fa0;color:#6b3fa0}
+  .trig{background:#f7f9fc;border:1px dashed #c3ccdb;border-radius:9px;padding:12px 14px;margin:10px 0;font-size:13.5px}
+  .trig b{color:#274b8f}
+  .note{font-size:12.5px;color:var(--sub);margin:8px 0 0;padding-left:10px;border-left:3px solid var(--line)}
+  .cardframe{width:100%;border:1px solid var(--line);border-radius:9px;background:#fff;display:block}
+  /* 页脚生成时间小气泡，与结论单同款；margin:0 靠上方框下边距撑 18px 间距（2026-12-10 定稿） */
+  .sign{display:inline-block;margin:0;padding:6px 16px;background:#fff;border:1px solid var(--line);border-radius:999px;font-size:12.5px;color:var(--sub)}
+  @media(max-width:720px){.cols3{grid-template-columns:1fr}}
+  @media print{body{background:#fff}section{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>两用物项出口管制筛查报告</h1>
+  <p class="lead">{{LEAD}}</p>
+
+  <section>
+    <h2>物项名称</h2>
+    <table class="kv">
+      <tr><th>用户输入</th><td>{{ITEM}}</td></tr>
+      <tr><th>近义词</th><td>{{NEAR}}</td></tr>
+      <tr><th>关联检索词</th><td>{{REL}}</td></tr>
+      <tr><th>出口形态</th><td>{{FORM}}</td></tr>
+    </table>
+    <div class="hitbox">{{HIT}}</div>
+  </section>
+
+  <section>
+    <h2>表① · 管制清单分析</h2>
+    {{TBL1}}
+  </section>
+
+  <!--QUALSEC-START-->
+  <section id="qualsec">
+    <h2>定性</h2>
+    {{QUAL}}
+  </section>
+  <!--QUALSEC-END-->
+
+  <!--OPTSEC-START-->
+  <section>
+    <h2>表② · 用途要件</h2>
+    {{TBL2}}
+  </section>
+
+  <section>
+    <h2>管制编码定位卡</h2>
+    <iframe id="card" class="cardframe" title="管制编码定位卡" srcdoc="{{CARDSRCDOC}}" scrolling="no"></iframe>
+  </section>
+  <!--OPTSEC-END-->
+
+  <section>
+    <h2>进一步分析</h2>
+    {{FURTHER}}
+  </section>
+
+  <section>
+    <h2>全面管制条款</h2>
+    <p>未落入清单 ≠ 绝对豁免（《出口管制法》第12条第3款）；最终用途／用户涉军或涉大规模杀伤性武器的仍可能被管制。</p>
+  </section>
+  <p class="sign">生成时间：{{GENTIME}}</p>
+</div>
+<script>
+(function(){
+  var f=document.getElementById('card');if(!f)return;
+  var last=0, raf=0, MAX=1400;
+  function measure(){
+    raf=0;
+    try{
+      var d=f.contentWindow.document;
+      var w=d.querySelector('.wrap')||d.body;
+      var cs=d.defaultView.getComputedStyle(d.body);
+      var pad=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
+      var h=Math.ceil(w.getBoundingClientRect().height)+pad+2;
+      if(h<120)h=120;
+      if(h>MAX){h=MAX;}
+      if(h!==last){last=h;f.style.height=h+'px';}
+    }catch(e){}
+  }
+  function schedule(){if(!raf)raf=requestAnimationFrame(measure);}
+  f.addEventListener('load',function(){f.contentWindow.document.body.style.overflowY='auto';measure();setTimeout(schedule,250);});
+  try{ new ResizeObserver(schedule).observe(f.contentWindow.document.querySelector('.wrap')||f.contentWindow.document.body); }catch(e){}
+  document.addEventListener('click',schedule,true);
+})();
+</script>
+</body>
+</html>

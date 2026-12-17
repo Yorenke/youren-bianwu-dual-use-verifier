@@ -1,0 +1,322 @@
+<!-- 游刃辨物 © 孙兴豪 · 北京大成律师事务所〔作者执业机构〕 · 署名-非商业 CC BY-NC 4.0 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管制编码定位卡</title>
+<!-- 骨架资产：本文件除 CARD 配置块外不得改写。运行时 cp 到输出目录，仅替换 ===CARD-CONFIG=== 之间的内容。 -->
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f6f8; color: #1f2329; padding: 24px; line-height: 1.65; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 20px; margin-bottom: 6px; }
+  .sub { font-size: 13px; color: #8f959e; margin-bottom: 18px; }
+  .tip { background: #fff8e6; border: 1px solid #ffe1a8; border-radius: 8px; padding: 12px 16px; font-size: 14px; margin-bottom: 20px; }
+  .q { background: #fff; border: 1px solid #e5e6eb; border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+  .q.dim { opacity: .35; pointer-events: none; }
+  .q h3 { font-size: 15px; margin-bottom: 10px; }
+  .q h3 .tag { font-size: 12px; font-weight: normal; color: #8f959e; margin-left: 8px; }
+  .opt { display: block; border: 1.5px solid #e5e6eb; border-radius: 8px; padding: 8px 14px; margin: 7px 0; cursor: pointer; font-size: 14px; background: #fff; }
+  .opt:hover { border-color: #94b5ff; background: #f5f8ff; }
+  .opt.sel { border-color: #3370ff; background: #eef4ff; font-weight: 600; }
+  .opt.multi.sel { border-color: #00b42a; background: #eefcf2; }
+  .opt .k { display: inline-block; min-width: 26px; font-weight: 700; color: #3370ff; }
+  input[type=text] { width: 100%; border: 1.5px solid #e5e6eb; border-radius: 8px; padding: 8px 12px; font-size: 14px; margin-top: 4px; outline: none; }
+  input[type=text]:focus { border-color: #3370ff; }
+  .result { position: sticky; bottom: 12px; background: #1f2329; color: #fff; border-radius: 10px; padding: 14px 18px; margin-top: 20px; }
+  .result .str { font-family: Menlo, Consolas, monospace; font-size: 15px; word-break: break-all; margin: 8px 0; min-height: 22px; }
+  .result .str:empty::before { content: "（点选上方选项后，这里生成答案）"; color: #8f959e; }
+  .btn { display: inline-block; border: none; border-radius: 7px; padding: 8px 22px; font-size: 14px; cursor: pointer; }
+  .btn.copy { background: #3370ff; color: #fff; }
+  .btn.copy.ok { background: #00b42a; }
+  .btn.reset { background: #4e5969; color: #fff; margin-left: 8px; }
+  .concl { text-align:center; border-radius:10px; padding:16px 14px; margin:0; }
+  .concl h3 { margin:0; font-size:17px; }
+  .concl-hit { background:#fdecec; border:1px solid #f0c4c2; } .concl-hit h3 { color:#b3261e; }
+  .concl-none { background:#eafaf0; border:1px solid #b7e6c6; } .concl-none h3 { color:#0a7a35; }
+  /* 临界/须律师定性＝石板灰（与结论单 PX 同色）；琥珀专留给暂停态 */
+  .concl-review { background:#eef1f5; border:1px solid #c9d2de; } .concl-review h3 { color:#4a5568; }
+  .concl-sus { background:#fff4e0; border:1px solid #f0d6a8; } .concl-sus h3 { color:#9a6400; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="ttl"></h1>
+  <div class="sub" id="sub"></div>
+  <div class="tip" id="tip"></div>
+  <div id="qs"></div>
+  <div class="result" id="result">
+    <div id="rlabel">定位结论：</div>
+    <div class="str" id="out"></div>
+    <button class="btn copy" id="copyBtn" onclick="doCopy()">复制定位结论</button>
+    <button class="btn reset" id="resetBtn" onclick="location.reload()">重置</button>
+  </div>
+</div>
+
+<script>
+/* ===CARD-CONFIG=== 以下由运行时按当次命中条目现写，骨架其余部分不动
+ * 配置字段语法：
+ *   title / item / tip —— 标题、物项名、答题提示
+ *   questions[] 每题：{ id, title, tag, type, cond, opts, ph }
+ *     type ：single（单选）｜ multi（多选）｜ text（填空，ph＝placeholder）
+ *     cond ：分叉条件。"1:A"＝第1题含A才点亮；"1:A&2:B"＝与；"!"＝常亮必答；不写视同常亮
+ *     opts ：每项 ["代号","选项文字","标记?"]；标记可选，第三元素：
+ *            "excl"＝多选互斥的"均不满足"；"code:<编码>"＝该叶子的定位结论是命中此管制编码；
+ *            "none"＝定位结论为"未落入现行清单"；"review:<原因>"＝参数临界/不确定，须律师定性；
+ *            "sus:<结论行>"＝命中暂停实施条目，结论行原样输出（暂停期管制不生效＝暂时不落入管制、可直接出口，
+ *            但须写明公告文号与到期日、到期后重新判定）。琥珀框＝暂停条目专用；参数临界改石板灰框（与结论单 PX 同色），与红（命中）／绿（未落入）／琥珀（暂停）区分。
+ *            设计铁律：每条分支的"最后一题"必须恰好有一个被选中的选项带 code/none/review/sus 标记，
+ *            收尾屏取"最深（最后一道已答）的带标记选项"作为定位结论并复制，不再让客户回贴整串答案轨迹。
+ *   选项文字必须直接写当次从池读到的条目原文阈值与指向的管制编码（铁律：记忆≠检索）
+ */
+var CARD = {
+  title: "管制编码定位卡",
+  item: "（物项名）",
+  tip: "逐步作答：单选题点一下即进入下一题，多选题／填空题选好后点“下一题”；点上方已答项可回退修改。答到最后一题即得“定位结论”，点“复制定位结论”粘回对话即可继续逐条比对判定。",
+  questions: [
+    { id: 1, title: "出口形态", tag: "必答·可多选", type: "multi",
+      opts: [["A", "选项文字"], ["B", "选项文字"]] },
+    { id: 2, title: "示例分叉题", tag: "①含A才答", type: "single", cond: "1:A",
+      opts: [["A", "选项文字"], ["B", "选项文字"]] },
+    { id: 9, title: "示例填空题", tag: "必答·填空", type: "text", ph: "直接填写" }
+  ]
+};
+/* ===CARD-CONFIG=== */
+
+var CIRC = ["①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩","⑪","⑫","⑬","⑭","⑮","⑯"];
+var answers = {};
+
+function selOf(id) {
+  var a = answers[id];
+  if (!a) return "";
+  return Array.isArray(a) ? a.join("") : a;
+}
+
+// cond 形如 "1:A" 或 "1:A&2:B"：每项"题号:可选代号集合"，命中任一即成立
+function condOK(cond) {
+  if (!cond) return true;
+  return cond.split("&").every(function (part) {
+    if (part.trim() === "!") return true;
+    var seg = part.split(":"), id = seg[0], letters = seg[1] || "";
+    var own = null;
+    CARD.questions.forEach(function (q) { if (String(q.id) === id) own = q; });
+    if (!own) return false;
+    if (own.type === "text") { var el = document.getElementById("t" + id); var tv = el ? el.value : (answers[id] || ""); return !!String(tv).trim(); }
+    var s = selOf(own.id);
+    if (!s) return false;
+    if (letters === "!") return true;
+    return letters.split("").some(function (ch) { return s.indexOf(ch) >= 0; });
+  });
+}
+
+var confirmed = {};   // 已确认（作答或跳过）的题 id
+function isDone(id) { return !!confirmed[id]; }
+function hasAns(q) {
+  var a = answers[q.id];
+  if (q.type === "text") return !!(a && String(a).trim());
+  if (q.type === "multi") return !!(a && a.length);
+  return !!a;
+}
+function cardIdx(id) {
+  for (var i = 0; i < CARD.questions.length; i++) if (CARD.questions[i].id === id) return i;
+  return 0;
+}
+// 第一道"未确认且当前可答"的题＝下一步；未答但条件已不成立者＝分支外，标记跳过
+function nextOpen() {
+  for (var i = 0; i < CARD.questions.length; i++) {
+    var q = CARD.questions[i];
+    if (isDone(q.id)) continue;
+    if (condOK(q.cond)) return q;
+    confirmed[q.id] = true;
+  }
+  return null;
+}
+function doneList() { return CARD.questions.filter(function (q) { return isDone(q.id) && hasAns(q); }); }
+function ansString() {
+  var parts = [];
+  CARD.questions.forEach(function (q, i) {
+    if (!isDone(q.id) || !hasAns(q)) return;
+    var v = q.type === "text" ? String(answers[q.id]).trim() : selOf(q.id);
+    if (v) parts.push((CIRC[i] || (q.id + ".")) + v);
+  });
+  return parts.join(" ");
+}
+function escAttr(s) { return String(s == null ? "" : s).replace(/"/g, "&quot;"); }
+// 收集"所有已答且带结论标记（code:/none/review:/sus:）的选项"，按题序排列——
+// 单码分支收敛到一条，多命中分支（如无人机整机同时符合多个子项）把每条都列出，不漏报
+function conclOf() {
+  var list = [];
+  CARD.questions.forEach(function (q, i) {
+    if (!isDone(q.id) || !hasAns(q)) return;
+    var chosen = q.type === "multi" ? (answers[q.id] || []) : (answers[q.id] ? [answers[q.id]] : []);
+    q.opts.forEach(function (o) {
+      if (chosen.indexOf(o[0]) < 0 || !o[2] || o[2] === "excl") return;
+      var m = o[2];
+      if (m.indexOf("code:") === 0) list.push({ kind: "hit", code: m.slice(5), idx: i });
+      else if (m === "none") list.push({ kind: "none", idx: i });
+      else if (m.indexOf("review") === 0) list.push({ kind: "review", reason: m.slice(7), idx: i });
+      else if (m.indexOf("sus:") === 0) list.push({ kind: "sus", text: m.slice(4), idx: i });
+    });
+  });
+  return list;
+}
+function conclStr() {
+  var list = conclOf();
+  if (!list.length) return "";
+  var hits = list.filter(function (x) { return x.kind === "hit"; }).map(function (x) { return x.code; });
+  if (hits.length) return "命中管制编码 " + hits.join("、");
+  var sus = list.filter(function (x) { return x.kind === "sus"; }).map(function (x) { return x.text; });
+  if (sus.length) return sus.join("；");
+  var revs = list.filter(function (x) { return x.kind === "review"; }).map(function (x) { return x.reason; });
+  if (revs.length) return "须律师定性：" + revs.join("；");
+  return "未落入现行清单";
+}
+// 2026-09-20 起：命中、暂停、需确认、未落入清单四类结论均可复制（复制内容＝那一行极简结论，粘回对话继续流程）
+function conclKind() {
+  var list = conclOf();
+  if (!list.length) return "none_done";
+  if (list.some(function (x) { return x.kind === "hit"; })) return "hit";
+  if (list.some(function (x) { return x.kind === "sus"; })) return "sus";
+  if (list.some(function (x) { return x.kind === "review"; })) return "review";
+  return "none";
+}
+function optHTML(q, i) {
+  var h = '<div class="q"><h3>' + (CIRC[i] || (q.id + ".")) + " " + q.title +
+    '<span class="tag">' + (q.tag || "") + "</span></h3>";
+  if (q.type === "text") {
+    h += '<input type="text" id="t' + q.id + '" placeholder="' + escAttr(q.ph) + '" value="' + escAttr(answers[q.id]) + '">';
+  } else {
+    q.opts.forEach(function (o) {
+      var sel = q.type === "multi" ? (answers[q.id] && answers[q.id].indexOf(o[0]) >= 0) : (answers[q.id] === o[0]);
+      h += '<div class="opt' + (q.type === "multi" ? " multi" : "") + (sel ? " sel" : "") +
+        '" data-q="' + q.id + '" data-v="' + o[0] + '"' + (o[2] === "excl" ? ' data-excl="1"' : "") + '>';
+      h += '<span class="k">' + o[0] + "</span> " + o[1] + "</div>";
+    });
+  }
+  return h + "</div>";
+}
+function trailHTML() {
+  var done = doneList();
+  if (!done.length) return "";
+  var t = '<div style="margin-bottom:14px">';
+  done.forEach(function (q) {
+    var i = cardIdx(q.id);
+    var v = q.type === "text" ? String(answers[q.id]).trim() : selOf(q.id);
+    t += '<div class="opt" data-back="' + q.id + '" style="border-color:#cfd6e4;background:#f4f7ff;color:#33415c;font-size:13px;padding:6px 12px;margin:6px 0">' +
+      '<span style="font-weight:700;color:#3370ff">' + (CIRC[i] || (q.id + ".")) + "</span> " + q.title +
+      "：<b>" + v + '</b><span style="float:right;color:#3370ff;font-weight:600">↩ 修改</span></div>';
+  });
+  return t + "</div>";
+}
+function step() {
+  var host = document.getElementById("qs");
+  var q = nextOpen();
+  var done = doneList();
+  if (!q) {
+    var k = conclKind();
+    var cls = k === "hit" ? "concl-hit" : k === "sus" ? "concl-sus" : k === "review" ? "concl-review" : "concl-none";
+    host.innerHTML = '<div class="q concl ' + cls + '"><h3>✔ ' + conclStr() + '</h3></div>';
+  } else {
+    var i = cardIdx(q.id);
+    var body = optHTML(q, i);
+    if (q.type !== "single") {
+      body += '<button class="btn copy" style="margin-top:10px" data-cont="' + q.id + '">选好了，下一题 →</button>';
+    }
+    host.innerHTML = trailHTML() +
+      '<div style="font-size:12.5px;color:#8f959e;margin-bottom:6px">第 ' + (done.length + 1) + " 题" +
+      (q.cond && q.cond !== "!" ? "（因前面的选择而出现）" : "") + "</div>" + body;
+    var opts = host.querySelectorAll(".opt");
+    for (var k = 0; k < opts.length; k++) {
+      var el = opts[k];
+      if (el.dataset.back) { (function (id) { el.addEventListener("click", function () { goBack(id); }); })(+el.dataset.back); }
+      else el.addEventListener("click", onOpt);
+    }
+    var cont = host.querySelector("[data-cont]");
+    if (cont) cont.addEventListener("click", function () { confirmCur(+cont.dataset.cont); });
+    var ti = host.querySelector("input[type=text]");
+    if (ti) ti.addEventListener("input", onText);
+  }
+  refreshResult();
+}
+function refreshResult() {
+  var k = conclKind();
+  var box = document.getElementById("result");
+  var btn = document.getElementById("copyBtn");
+  var lbl = document.getElementById("rlabel");
+  var out = document.getElementById("out");
+  if (k === "none_done") { box.style.display = "none"; return; }   // 未答完：不显示结论区
+  box.style.display = "";
+  out.textContent = conclStr();            // 复制内容写入隐藏字段，供 doCopy 取用
+  if (lbl) lbl.style.display = "none";     // 结论已在上方主框显示，这里不再重复
+  out.style.display = "none";
+  btn.style.display = ""; btn.textContent = "复制定位结论";         // 2026-09-20 起未落入清单同样可复制（把"未落入现行清单"粘回对话即进逐条比对/结论单）
+}
+function build() {
+  document.getElementById("ttl").textContent = CARD.title + (CARD.item ? "｜" + CARD.item : "");
+  document.getElementById("sub").textContent = "";
+  document.getElementById("tip").textContent = CARD.tip;
+  step();
+}
+function confirmCur(id) {
+  var q = CARD.questions.filter(function (x) { return x.id === id; })[0];
+  if (!q || !hasAns(q)) { alert("请先作答本题"); return; }
+  confirmed[id] = true;
+  step();
+}
+function onOpt(e) {
+  var opt = e.currentTarget, q = +opt.dataset.q, v = opt.dataset.v;
+  var cfg = CARD.questions.filter(function (x) { return x.id === q; })[0];
+  if (cfg.type === "multi") {
+    var arr = answers[q] ? answers[q].slice() : [];
+    if (opt.dataset.excl === "1") {
+      arr = arr.indexOf(v) >= 0 ? [] : [v];
+    } else {
+      var exclCode = null;
+      cfg.opts.forEach(function (o) { if (o[2] === "excl") exclCode = o[0]; });
+      if (arr.indexOf(v) >= 0) arr.splice(arr.indexOf(v), 1);
+      else arr.push(v);
+      if (exclCode && arr.indexOf(exclCode) >= 0 && arr.length > 1) arr = arr.filter(function (x) { return x !== exclCode; });
+    }
+    if (arr.length) answers[q] = arr; else delete answers[q];
+    step();
+  } else {
+    answers[q] = v;
+    confirmed[q] = true;
+    step();
+  }
+}
+function onText(e) {
+  answers[e.target.id.slice(1)] = e.target.value.trim();
+  refreshResult();
+}
+function goBack(id) {
+  var idx = cardIdx(id);
+  for (var j = idx; j < CARD.questions.length; j++) { delete answers[CARD.questions[j].id]; delete confirmed[CARD.questions[j].id]; }
+  step();
+}
+
+function doCopy() {
+  var txt = document.getElementById("out").textContent;
+  if (!txt) { alert("请先作答"); return; }
+  var btn = document.getElementById("copyBtn");
+  function done() {
+    btn.textContent = "已复制√"; btn.classList.add("ok");
+    setTimeout(function () { btn.textContent = "复制定位结论"; btn.classList.remove("ok"); }, 1600);
+  }
+  function fb(t) {
+    var ta = document.createElement("textarea");
+    ta.value = t; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done, function () { fb(txt); done(); });
+  } else { fb(txt); done(); }
+}
+
+build();
+
+</script>
+</body>
+</html>

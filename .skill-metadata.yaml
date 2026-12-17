@@ -1,0 +1,63 @@
+# © 孙兴豪 · 北京大成律师事务所〔作者执业机构〕 · CC BY-NC 4.0
+examples:
+  - id: screen-item-by-name
+    title:
+      zh: 物项管制判定
+      en: Screen an Item by Name
+    description:
+      zh: 只报物项名称也能查：穷尽列出清单中相关管制条目，提示用途是构成要件
+      en: "Works with just an item name — lists all matching controlled entries and highlights purpose as a constitutive element"
+    prompt:
+      zh: |-
+        我们计划出口{{物项名称}}，请核查其是否落入中国两用物项出口管制、是否需要办理出口许可证。
+      en: |-
+        We plan to export {{item name}}. Please screen whether it falls under China's dual-use export control and whether an export license is required.
+
+  - id: full-check-with-params
+    title:
+      zh: 带参数完整判定
+      en: Full Screening with Parameters
+    description:
+      zh: 已知规格、用途、目的国、最终用户时，直接走完整八步出结论单
+      en: When specs, purpose, destination and end user are known, run the full eight-step flow and produce the conclusion sheet
+    prompt:
+      zh: |-
+        请对以下出口交易做两用物项管制完整判定：
+        物项：{{物项名称及规格参数，如"反应釜 总容积0.5m³ 接触面316L不锈钢"}}
+        用途：{{用途}}
+        目的国：{{目的国}}
+        最终用户：{{最终用户名称}}
+      en: |-
+        Please run a full dual-use export control screening on this transaction:
+        Item: {{item name and specs}}
+        Purpose: {{intended use}}
+        Destination country: {{destination}}
+        End user: {{end user name}}
+
+  - id: tech-software-export
+    title:
+      zh: 技术/软件出口筛查
+      en: Technology / Software Export Screening
+    description:
+      zh: 发图纸、远程支持、境外部署等不过海关的视同出口形态筛查
+      en: Screening for deemed exports such as sending drawings, remote support, or overseas deployment that never pass customs
+    prompt:
+      zh: |-
+        我们要给境外客户提供{{技术服务内容，如"设备安装图纸和远程调试支持"}}，不涉及实物出境，这算出口管制意义上的出口吗？需要办两用物项许可证吗？
+      en: |-
+        We will provide {{technical content}} to an overseas client with no physical goods leaving China. Does this count as an export under export control law, and is a dual-use license required?
+
+  - id: end-user-name-list-check
+    title:
+      zh: 最终用户名单核验
+      en: End User List Verification
+    description:
+      zh: 核查交易对手是否命中管控名单、不可靠实体清单、反制清单
+      en: Check whether the counterparty hits the Control List, Unreliable Entity List, or Countermeasure List
+    prompt:
+      zh: |-
+        出口前请核验最终用户{{企业名称}}是否被列入出口管制管控名单、不可靠实体清单或外交部反制清单，以及相关物项（{{物项}}）对目的国（{{目的国}}）有没有专项管制措施。
+      en: |-
+        Before export, please verify whether the end user {{company name}} is on any of the three lists (control list, unreliable entity list, countermeasure list), and whether there are country-specific restrictions on {{item}} to {{destination}}.
+
+# 游刃辨物 © 孙兴豪 · 北京大成律师事务所〔作者执业机构〕 / Sun Xinghao, Esq. · Dacheng Law Offices (author affiliation) · CC BY-NC 4.0

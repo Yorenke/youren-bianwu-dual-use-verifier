@@ -1,0 +1,16 @@
+# 缓存与逐单数据——绝不入库（含真实清单快照、目录、公告正文、办案日志）
+# 工具首次运行会自动联网重建，遵循「记忆≠检索」
+pool_cache/*
+!pool_cache/BUILD.txt
+
+# 生成产物 / 临时
+outputs/
+*.pdf
+.DS_Store
+*.bak
+*.bak_*
+
+# 本地凭据
+.env
+*.token
+*.key
