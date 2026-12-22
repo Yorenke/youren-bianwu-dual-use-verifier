@@ -5,8 +5,8 @@ abstract: "面向中国出口管制的两用物项判定 Agent Skill：实时抓
 type: software
 repository-code: "https://github.com/Yorenke/youren-bianwu-dual-use-verifier"
 license: CC-BY-NC-4.0
-version: "1.0.0"
-date-released: "2026-12-17"
+version: "1.0.1"
+date-released: "2026-12-22"
 authors:
   - family-names: "Sun"
     given-names: "Xinghao"
