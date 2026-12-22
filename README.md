@@ -36,11 +36,17 @@
 
 ## 快速上手
 
-**1 · 怎么装**：进入 Agent（千问办公、豆包工作、WorkBuddy 等）的技能页面，选择“添加”，按提示把 `.skill` 文件拖入，或选取本地 `.skill` 文件，确认导入即可。
+**0 · 去哪儿下**：到 [Releases](https://github.com/Yorenke/youren-bianwu-dual-use-verifier/releases/latest) 页，在下方 Assets 里下载 `youren-bianwu-dual-use-verifier-v1.0.1.skill`（约 128 KB）即可。历史版本在同一页面下方。
 
-如果下载到的是 GitHub 仓库文件夹（不是 `.skill` 文件），把文件夹内**全部内容**压缩、将后缀 `.zip` 改为 `.skill` 再拖入即可。
+本版直链：[youren-bianwu-dual-use-verifier-v1.0.1.skill](https://github.com/Yorenke/youren-bianwu-dual-use-verifier/releases/download/v1.0.1/youren-bianwu-dual-use-verifier-v1.0.1.skill)
 
-> **备选（仅当平台只支持目录安装）**：不打包，直接把整个文件夹放进平台的 `skills/` 目录即可。这条属兜底路径，能拖入 `.skill` 就优先拖入。
+**1 · 怎么装**：进入 Agent（千问办公、豆包工作、WorkBuddy 等）的技能页面，选择“添加”，把 `.skill` 文件拖入或点选本地文件，确认导入即可。
+
+> **建议优先用 `.skill` 文件安装，方便快捷。**
+> 
+> **备选1（用GitHub 仓库文件夹安装）**：如果手上只有 GitHub 仓库文件夹，把仓库文件夹整体压缩、将后缀 `.zip` 改为 `.skill` 再拖入即可。
+> 
+> **备选2（如 Agent 平台只支持目录安装）**：不打包，直接把整个GitHub 仓库文件夹放进 Agent 平台的 `skills/` 目录即可；`docs/`、`pool_cache/` 可删（不影响运行），`.git` 目录别带进去。
 
 **2 · 怎么用**
 
